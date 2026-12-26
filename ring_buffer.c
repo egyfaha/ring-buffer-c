@@ -18,25 +18,38 @@ void rb_init(RingBuffer *rb) {
     rb->count = 0;
 }
 
-// TODO 1: Add a sample. If the buffer is full, change nothing and return false.
-// Otherwise store it at head, move head forward (wrapping), and return true.
+// Add a sample. Returns false if the buffer is full.
 bool rb_push(RingBuffer *rb, int sample) {
-    // your code here
-    return false;
+    if (rb->count == CAPACITY) {
+        return false;
+    }
+    rb->data[rb->head] = sample;
+    rb->head = (rb->head + 1) % CAPACITY;
+    rb->count++;
+    return true;
 }
 
-// TODO 2: Remove the oldest sample. If the buffer is empty, return false.
-// Otherwise copy it into *out, move tail forward (wrapping), and return true.
+// Remove the oldest sample into *out. Returns false if the buffer is empty.
 bool rb_pop(RingBuffer *rb, int *out) {
-    // your code here
-    return false;
+    if (rb->count == 0) {
+        return false;
+    }
+    *out = rb->data[rb->tail];
+    rb->tail = (rb->tail + 1) % CAPACITY;
+    rb->count--;
+    return true;
 }
 
-// TODO 3: Return the average of the stored samples without removing them.
-// Return 0 if the buffer is empty. Start at tail and wrap as you go.
+// Average of the stored samples, without removing them. 0 if empty.
 float rb_average(const RingBuffer *rb) {
-    // your code here
-    return -1.0f;
+    if (rb->count == 0) {
+        return 0.0f;
+    }
+    int sum = 0;
+    for (int i = 0; i < rb->count; i++) {
+        sum += rb->data[(rb->tail + i) % CAPACITY];
+    }
+    return (float)sum / rb->count;
 }
 
 // ---------- Tests: no changes needed below ----------
