@@ -51,6 +51,14 @@ float rb_average(const RingBuffer *rb) {
     }
     return (float)sum / rb->count;
 }
+// Add a sample. If the buffer is full, drop the oldest one to make room.
+void rb_push_overwrite(RingBuffer *rb, int sample) {
+    if (rb->count == CAPACITY) {
+        int dropped;
+        rb_pop(rb, &dropped);
+    }
+    rb_push(rb, sample);
+}
 
 // ---------- Tests: no changes needed below ----------
 
@@ -83,6 +91,10 @@ int main(void) {
         in_order = rb_pop(&rb, &out) && out == want && in_order;
     check("order is kept across the wrap", in_order);
     check("empty again after removing everything", in_order && rb.count == 0 && !rb_pop(&rb, &out));
+
+        rb_init(&rb);
+    for (int i = 1; i <= 5; i++) rb_push_overwrite(&rb, i * 10);
+    check("overwrite drops the oldest", rb.count == CAPACITY && rb_pop(&rb, &out) && out == 20);
 
     printf(failures ? "\nNot done yet.\n" : "\nAll tests passed!\n");
     return failures ? 1 : 0;
